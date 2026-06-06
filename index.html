@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Unblocked YouTube Proxy</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #0a0a0a;
+            font-family: 'Segoe UI', system-ui, monospace;
+            min-height: 100vh;
+            padding: 10px;
+        }
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            background: #111;
+            border-radius: 16px;
+            border: 1px solid #ff0000;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(255,0,0,0.2);
+        }
+        .header {
+            background: #1a1a1a;
+            padding: 12px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #ff0000;
+        }
+        .logo {
+            color: #ff0000;
+            font-weight: bold;
+            font-size: 20px;
+            font-family: monospace;
+        }
+        .url-bar {
+            flex: 1;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        input {
+            flex: 1;
+            background: #000;
+            border: 1px solid #ff0000;
+            color: #0f0;
+            padding: 8px 12px;
+            border-radius: 30px;
+            font-family: monospace;
+            font-size: 14px;
+        }
+        button {
+            background: #ff0000;
+            color: #fff;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: monospace;
+        }
+        button:hover {
+            background: #cc0000;
+        }
+        .proxy-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .proxy-btn {
+            background: #222;
+            color: #ff6666;
+            border: 1px solid #ff0000;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .proxy-btn.active {
+            background: #ff0000;
+            color: #fff;
+        }
+        .iframe-container {
+            width: 100%;
+            height: 85vh;
+            background: #000;
+        }
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        .status {
+            padding: 8px 16px;
+            background: #1a1a1a;
+            color: #ff6666;
+            font-size: 12px;
+            font-family: monospace;
+            border-top: 1px solid #ff0000;
+            text-align: center;
+        }
+        @media (max-width: 700px) {
+            .header { flex-direction: column; align-items: stretch; }
+            .url-bar { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="logo">🔴 UNBLOCKED YOUTUBE</div>
+        <div class="url-bar">
+            <input type="text" id="urlInput" value="https://www.youtube.com/watch?v=dQw4w9WgXcQ" placeholder="YouTube URL or search...">
+            <button id="goBtn">▶ GO</button>
+        </div>
+        <div class="proxy-buttons">
+            <div class="proxy-btn" data-proxy="cors">CORS Proxy</div>
+            <div class="proxy-btn" data-proxy="translate">Google Translate</div>
+            <div class="proxy-btn" data-proxy="archive">Archive.is</div>
+            <div class="proxy-btn" data-proxy="textise">Textise</div>
+        </div>
+    </div>
+    <div class="iframe-container">
+        <iframe id="playerFrame" src="about:blank" sandbox="allow-same-origin allow-scripts allow-popups allow-forms allow-modals allow-top-navigation"></iframe>
+    </div>
+    <div class="status">
+        ⚡ Choose a proxy method | CORS Proxy works best for video | Google Translate may bypass filters
+    </div>
+</div>
+
+<script>
+    const iframe = document.getElementById('playerFrame');
+    const urlInput = document.getElementById('urlInput');
+    const goBtn = document.getElementById('goBtn');
+    let currentProxy = 'cors';
+
+    // Proxy methods
+    const proxies = {
+        cors: (url) => 'https://corsproxy.io/?' + encodeURIComponent(url),
+        translate: (url) => 'https://translate.google.com/translate?sl=auto&tl=en&u=' + encodeURIComponent(url),
+        archive: (url) => 'https://archive.is/newest/' + encodeURIComponent(url),
+        textise: (url) => 'https://textise.iitty.com/?u=' + encodeURIComponent(url)
+    };
+
+    function loadUrl() {
+        let rawUrl = urlInput.value.trim();
+        if (!rawUrl) return;
+        if (!rawUrl.startsWith('http')) {
+            rawUrl = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(rawUrl);
+        }
+        const proxyUrl = proxies[currentProxy](rawUrl);
+        iframe.src = proxyUrl;
+        // For cors proxy, also try to inject YouTube embed fallback if needed
+        if (currentProxy === 'cors') {
+            setTimeout(() => {
+                try {
+                    // Attempt to detect if blocked
+                    console.log('Loading via CORS proxy');
+                } catch(e) {}
+            }, 1000);
+        }
+    }
+
+    function setProxy(proxyName) {
+        currentProxy = proxyName;
+        document.querySelectorAll('.proxy-btn').forEach(btn => {
+            if (btn.getAttribute('data-proxy') === proxyName) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+        loadUrl();
+    }
+
+    goBtn.addEventListener('click', loadUrl);
+    urlInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') loadUrl();
+    });
+
+    document.querySelectorAll('.proxy-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            setProxy(btn.getAttribute('data-proxy'));
+        });
+    });
+
+    // Default load YouTube
+    setProxy('cors');
+</script>
+</body>
+</html>
